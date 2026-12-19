@@ -125,4 +125,55 @@ describe("until()", () => {
         ).toBe("Date has already passed");
     });
 
+
+    test("supports German future dates through Intl", () => {
+        const expected = new Intl.RelativeTimeFormat("de-DE", {
+            numeric: "always"
+        }).format(1, "day");
+
+        expect(
+            agozilla.until(
+                "2025-01-02T12:00:00Z",
+                {
+                    locale: "de-DE",
+                    now: "2025-01-01T12:00:00Z"
+                }
+            )
+        ).toBe(expected);
+    });
+
+    test("supports German expired dates through Intl", () => {
+        const expected = new Intl.RelativeTimeFormat("de-DE", {
+            numeric: "always"
+        }).format(-1, "day");
+
+        expect(
+            agozilla.until(
+                "2025-01-01T12:00:00Z",
+                {
+                    locale: "de-DE",
+                    now: "2025-01-02T12:00:00Z"
+                }
+            )
+        ).toBe(expected);
+    });
+
+    test("supports natural wording for expired dates", () => {
+        const expected = new Intl.RelativeTimeFormat("de-DE", {
+            numeric: "auto"
+        }).format(-1, "day");
+
+        expect(
+            agozilla.until(
+                "2025-01-01T12:00:00Z",
+                {
+                    locale: "de-DE",
+                    numeric: "auto",
+                    now: "2025-01-02T12:00:00Z"
+                }
+            )
+        ).toBe(expected);
+    });
+
+
 });

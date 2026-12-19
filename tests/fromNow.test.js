@@ -163,7 +163,7 @@ describe("fromNow()", () => {
     });
 
 
-    test("falls back to English for unsupported locales", () => {
+    test("supports German locale through Intl", () => {
         const date = new Date("2026-01-01T12:00:00.000Z");
 
         expect(
@@ -171,6 +171,6 @@ describe("fromNow()", () => {
                 locale: "de",
                 now
             })
-        ).toBe("2 hours ago");
+        ).toBe("vor 2 Stunden");
     });
 });

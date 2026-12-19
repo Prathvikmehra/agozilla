@@ -100,15 +100,17 @@ describe("smart()", () => {
         ).toBe("Fecha de referencia no válida");
     });
 
-    test("falls back to English for unsupported locales", () => {
+    test("supports German locale through Intl", () => {
         expect(
-            agozilla.smart(new Date(2026, 0, 1), {
-                locale: "de",
-                now
-            })
-        ).toBe("Today");
+            agozilla.smart(
+                "2026-01-01T12:00:00.000Z",
+                {
+                    locale: "de",
+                    now: "2026-01-01T12:00:00.000Z"
+                }
+            )
+        ).toBe("heute");
     });
-
 
     test("uses calendar-aware calculations for past months", () => {
         expect(
@@ -125,5 +127,31 @@ describe("smart()", () => {
             })
         ).toBe("in 1 month");
     });
+
+
+    test("supports German natural calendar descriptions", () => {
+        expect(
+            agozilla.smart(
+                "2025-01-01T12:00:00Z",
+                {
+                    locale: "de-DE",
+                    now: "2025-01-02T12:00:00Z"
+                }
+            )
+        ).toBe("gestern");
+    });
+
+    test("supports Hindi natural calendar descriptions", () => {
+        expect(
+            agozilla.smart(
+                "2025-01-02T12:00:00Z",
+                {
+                    locale: "hi-IN",
+                    now: "2025-01-01T12:00:00Z"
+                }
+            )
+        ).toBe("कल");
+    });
+
 
 });

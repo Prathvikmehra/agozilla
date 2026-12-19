@@ -178,12 +178,58 @@ describe("calendar()", () => {
         ).toBe("Fecha de referencia no válida");
     });
 
-    test("falls back to English for unsupported locales", () => {
+    test("supports German locale through Intl", () => {
         expect(
-            agozilla.calendar(new Date(2026, 0, 8), {
-                locale: "de",
-                now
-            })
-        ).toBe("Today");
+            agozilla.calendar(
+                "2026-01-01T12:00:00.000Z",
+                {
+                    locale: "de",
+                    now: "2026-01-01T12:00:00.000Z"
+                }
+            )
+        ).toBe("heute");
     });
+
+    test("supports German calendar formatting", () => {
+        expect(
+            agozilla.calendar(
+                "2025-01-01T12:00:00Z",
+                {
+                    locale: "de-DE",
+                    now: "2025-01-02T12:00:00Z"
+                }
+            )
+        ).toBe("gestern");
+    });
+
+    test("supports Hindi calendar formatting", () => {
+        expect(
+            agozilla.calendar(
+                "2025-01-01T12:00:00Z",
+                {
+                    locale: "hi-IN",
+                    now: "2025-01-02T12:00:00Z"
+                }
+            )
+        ).toBe("कल");
+    });
+
+    test("supports short calendar formatting", () => {
+        const expected = new Intl.RelativeTimeFormat("de-DE", {
+            numeric: "auto",
+            style: "short"
+        }).format(-1, "day");
+
+        expect(
+            agozilla.calendar(
+                "2025-01-01T12:00:00Z",
+                {
+                    locale: "de-DE",
+                    style: "short",
+                    now: "2025-01-02T12:00:00Z"
+                }
+            )
+        ).toBe(expected);
+    });
+
 });

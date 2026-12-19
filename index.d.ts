@@ -1,8 +1,21 @@
 
+export type AgozillaStyle = "long" | "short" | "narrow";
+
+export type AgozillaNumeric = "always" | "auto";
+
 export interface AgozillaOptions {
     short?: boolean;
     maxUnits?: number;
-    locale?: "en" | "es" | "fr";
+
+    // BCP 47 locale, e.g. en, de-DE, hi-IN, ja-JP
+    locale?: string;
+
+    // Intl formatting options
+    style?: AgozillaStyle;
+    numeric?: AgozillaNumeric;
+
+    // Include weeks in duration and relative-time output
+    weeks?: boolean;
 }
 
 export interface AgozillaRelativeOptions extends AgozillaOptions {

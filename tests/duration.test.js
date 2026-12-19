@@ -165,4 +165,52 @@ describe("duration()", () => {
         ).toBe("1 month");
     });
 
+
+    test("supports German duration formatting", () => {
+        expect(
+            agozilla.duration(
+                "2025-01-01T10:00:00Z",
+                "2025-01-01T12:00:00Z",
+                { locale: "de-DE" }
+            )
+        ).toBe("2 Stunden");
+    });
+
+    test("supports Hindi duration formatting", () => {
+        expect(
+            agozilla.duration(
+                "2025-01-01T10:00:00Z",
+                "2025-01-01T12:00:00Z",
+                { locale: "hi-IN" }
+            )
+        ).toBe("2 घंटे");
+    });
+
+    test("supports week-based durations", () => {
+        expect(
+            agozilla.duration(
+                "2025-01-01T00:00:00Z",
+                "2025-01-15T00:00:00Z",
+                { weeks: true }
+            )
+        ).toBe("2 weeks");
+    });
+
+    test("supports narrow duration formatting", () => {
+        const expected = new Intl.NumberFormat("en", {
+            style: "unit",
+            unit: "hour",
+            unitDisplay: "narrow"
+        }).format(2);
+
+        expect(
+            agozilla.duration(
+                "2025-01-01T10:00:00Z",
+                "2025-01-01T12:00:00Z",
+                { style: "narrow" }
+            )
+        ).toBe(expected);
+    });
+
+
 });

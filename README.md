@@ -1,16 +1,16 @@
 
 # 🦖 Agozilla
 
-> Human-friendly date and time formatting for JavaScript.
+> Lightweight, calendar-aware and international date and time formatting for JavaScript.
 
 [![npm version](https://img.shields.io/npm/v/agozilla.svg)](https://www.npmjs.com/package/agozilla)
 [![npm downloads](https://img.shields.io/npm/dw/agozilla.svg)](https://www.npmjs.com/package/agozilla)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/Prathvikmehra/agozilla/actions/workflows/test.yml/badge.svg)](https://github.com/Prathvikmehra/agozilla/actions)
 
-Agozilla is a lightweight, zero-runtime-dependency JavaScript library for converting dates and time differences into human-readable text.
+Agozilla is a lightweight, zero-runtime-dependency JavaScript library for formatting dates, relative time and durations.
 
-It supports CommonJS, ES modules, TypeScript declarations, modern bundlers, and English, Spanish, and French localization.
+It uses native JavaScript Internationalization APIs to support many locales without bundling translation dictionaries.
 
 ## Installation
 
@@ -30,16 +30,10 @@ const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
 console.log(agozilla(oneHourAgo));
 // 1 hour ago
 
-console.log(agozilla.fromNow(oneHourAgo));
-// 1 hour ago
-
 console.log(agozilla.duration("2025-01-31", "2025-02-28"));
 // 1 month
 
 console.log(agozilla.smart(new Date()));
-// Today
-
-console.log(agozilla.calendar(new Date()));
 // Today
 ```
 
@@ -48,9 +42,9 @@ console.log(agozilla.calendar(new Date()));
 ```js
 import agozilla from "agozilla";
 
-const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-
-console.log(agozilla(oneHourAgo));
+console.log(
+  agozilla.fromNow(new Date(Date.now() - 3600000))
+);
 // 1 hour ago
 ```
 
@@ -58,17 +52,62 @@ console.log(agozilla(oneHourAgo));
 
 - Zero runtime dependencies
 - Relative-time formatting for past and future dates
-- Calendar-aware duration calculations
-- Time-until formatting
+- Calendar-aware years and months
+- Internationalization using native JavaScript Intl APIs
+- Runtime-supported BCP 47 locales
+- Natural relative terms such as yesterday and tomorrow
+- Long, short and narrow formatting styles
+- Optional week-based duration formatting
 - Smart date descriptions
-- Calendar descriptions with nearby weekdays
-- English, Spanish, and French localization
-- Short-format output
-- Configurable maximum time units
-- Custom reference dates for predictable results
+- Localized calendar descriptions
+- Custom reference dates
 - TypeScript declarations
 - CommonJS and ES module support
 - Compatible with modern bundlers
+
+## Internationalization
+
+Agozilla supports locales available in the JavaScript runtime's Intl implementation.
+
+Examples include:
+
+- English: `en`
+- German: `de-DE`
+- Spanish: `es-ES`
+- French: `fr-FR`
+- Hindi: `hi-IN`
+- Japanese: `ja-JP`
+- Arabic: `ar-EG`
+- Brazilian Portuguese: `pt-BR`
+
+Actual locale availability depends on the runtime's internationalization data. Invalid or unavailable locales fall back to English.
+
+### German
+
+```js
+agozilla.fromNow(
+  "2025-01-01T10:00:00Z",
+  {
+    locale: "de-DE",
+    now: "2025-01-01T12:00:00Z"
+  }
+);
+// vor 2 Stunden
+```
+
+### Hindi
+
+```js
+agozilla.fromNow(
+  "2025-01-01T12:00:00Z",
+  {
+    locale: "hi-IN",
+    numeric: "auto",
+    now: "2025-01-02T12:00:00Z"
+  }
+);
+// कल
+```
 
 ## API Reference
 
@@ -76,130 +115,131 @@ console.log(agozilla(oneHourAgo));
 
 Formats a date relative to the current time.
 
-```js
-agozilla("2025-01-14T12:00:00Z");
-```
-
 ### `agozilla.fromNow(date, options?)`
 
-Formats past or future dates relative to the current time.
+Formats a date relative to the current time.
 
 ```js
-agozilla.fromNow("2025-01-14T12:00:00Z");
-// Example: 1 day ago
+agozilla.fromNow("2025-01-01T10:00:00Z", {
+  locale: "de-DE",
+  now: "2025-01-01T12:00:00Z"
+});
+// vor 2 Stunden
 ```
 
 ### `agozilla.duration(startDate, endDate, options?)`
 
-Calculates the duration between two dates using calendar-aware years and months.
+Calculates the calendar-aware duration between two dates.
 
 ```js
-agozilla.duration("2025-01-31", "2025-02-28");
-// 1 month
+agozilla.duration("2025-01-01", "2025-01-15", {
+  locale: "de-DE",
+  weeks: true
+});
+// 2 Wochen
 ```
-
-The calculation handles different month lengths and leap years.
 
 ### `agozilla.until(date, options?)`
 
 Returns the remaining time until a future date.
 
 ```js
-agozilla.until("2025-12-31T23:59:59Z");
+agozilla.until("2025-01-03T12:00:00Z", {
+  locale: "de-DE",
+  now: "2025-01-02T12:00:00Z"
+});
+// in 1 Tag
 ```
-
-If the date has already passed, it returns a localized message.
 
 ### `agozilla.smart(date, options?)`
 
-Returns a friendly description such as Today, Yesterday, or Tomorrow. Other dates use relative-time formatting.
+Returns a friendly calendar description or relative-time description.
 
 ```js
-agozilla.smart(new Date());
-// Today
+agozilla.smart("2025-01-03T12:00:00Z", {
+  locale: "de-DE",
+  now: "2025-01-02T12:00:00Z"
+});
+// morgen
 ```
 
 ### `agozilla.calendar(date, options?)`
 
-Returns Today, Yesterday, Tomorrow, a nearby weekday, or a formatted calendar date.
+Returns a localized calendar description.
 
 ```js
-agozilla.calendar(new Date());
-// Today
+agozilla.calendar("2025-01-01T12:00:00Z", {
+  locale: "de-DE",
+  now: "2025-01-02T12:00:00Z"
+});
+// gestern
 ```
 
 ## Options
 
-The APIs accept an optional options object.
-
 | Option | Type | Description |
 | --- | --- | --- |
-| `short` | `boolean` | Uses compact units such as `1h`, `2d`, and `1mo`. |
-| `maxUnits` | `number` | Maximum number of time units to display. Defaults to `2`. |
-| `locale` | `"en" \| "es" \| "fr"` | Selects the output language. Defaults to `"en"`. |
-| `now` | `string \| number \| Date` | Sets a custom reference date for relative and calendar APIs. |
+| `locale` | `string` | BCP 47 locale identifier, such as `de-DE` or `hi-IN`. |
+| `style` | `"long" \| "short" \| "narrow"` | Controls formatting length. |
+| `numeric` | `"always" \| "auto"` | Uses numeric values or natural words where available. |
+| `weeks` | `boolean` | Includes weeks in duration and relative-time output. |
+| `short` | `boolean` | Legacy shorthand for short formatting. |
+| `maxUnits` | `number` | Maximum number of duration units to display. |
+| `now` | `string \| number \| Date` | Sets a custom reference date. |
 
-The `now` option is available for `agozilla`, `fromNow`, `until`, `smart`, and `calendar`. It is not used by `duration`.
-
-### Short Format
-
-```js
-agozilla.fromNow("2025-01-14T12:00:00Z", {
-  short: true
-});
-```
-
-### Maximum Units
+### Formatting styles
 
 ```js
-agozilla.duration("2020-01-01", "2025-01-01", {
-  maxUnits: 1
+agozilla.fromNow(date, {
+  locale: "en",
+  style: "narrow"
 });
+// Example: 2h ago
 ```
 
-### Localization
+### Natural wording
 
 ```js
-agozilla.fromNow("2025-01-14T12:00:00Z", {
-  locale: "es"
+agozilla.fromNow(date, {
+  locale: "en",
+  numeric: "auto"
 });
-
-agozilla.fromNow("2025-01-14T12:00:00Z", {
-  locale: "fr"
-});
+// Example: yesterday
 ```
 
-### Custom Reference Date
-
-Use `now` when you need predictable output, such as in tests or scheduled applications.
+### Week-based durations
 
 ```js
-const referenceDate = new Date("2025-01-15T12:00:00Z");
-
-agozilla.fromNow("2025-01-14T12:00:00Z", {
-  now: referenceDate
+agozilla.duration("2025-01-01", "2025-01-15", {
+  weeks: true
 });
-// 1 day ago
+// 2 weeks
 ```
+
+For relative-time formatting through Intl, Agozilla uses the largest available time unit. Duration formatting can include multiple units.
 
 ## TypeScript
 
-Agozilla includes TypeScript declarations for all its public APIs and options.
+Agozilla includes TypeScript declarations for its public APIs and options.
 
 ```ts
 import agozilla = require("agozilla");
 
 const result: string = agozilla.fromNow(
   new Date(),
-  { locale: "en" }
+  {
+    locale: "hi-IN",
+    style: "long",
+    numeric: "auto"
+  }
 );
 ```
 
 ## Contributing
 
-Bug reports, feature requests, and pull requests are welcome.
+Bug reports, feature requests and pull requests are welcome.
 
-For larger changes, please open an issue first to discuss the proposed approach.
+For larger changes, please open an issue before submitting a pull request.
 
 ## License
 

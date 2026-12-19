@@ -1,7 +1,7 @@
 {
   "name": "agozilla",
   "version": "1.6.0",
-  "description": "Human-friendly date and time formatting for JavaScript. Zero dependencies, locale support and TypeScript ready.",
+  "description": "Lightweight, calendar-aware and international date and time formatting for JavaScript.",
   "main": "index.js",
   "exports": {
     ".": {
@@ -16,6 +16,11 @@
   },
   "types": "index.d.ts",
   "keywords": [
+    "internationalization",
+    "i18n",
+    "intl",
+    "relative-time",
+    "date-formatting",
     "date",
     "time",
     "relative-time",
