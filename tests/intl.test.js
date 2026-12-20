@@ -189,4 +189,39 @@ describe("Internationalization engine", () => {
             ).toBe("tomorrow");
         });
     });
+
+    test("correctly formats recent past timestamps", () => {
+        const expected = new Intl.RelativeTimeFormat("en", {
+            numeric: "always"
+        }).format(-2, "second");
+
+        expect(
+            intl.formatRelative(
+                "2025-01-01T12:00:00Z",
+                "2025-01-01T12:00:02Z"
+            )
+        ).toBe(expected);
+    });
+
+    test("correctly formats recent future timestamps", () => {
+        const expected = new Intl.RelativeTimeFormat("en", {
+            numeric: "always"
+        }).format(2, "second");
+
+        expect(
+            intl.formatRelative(
+                "2025-01-01T12:00:02Z",
+                "2025-01-01T12:00:00Z"
+            )
+        ).toBe(expected);
+    });
+
+    test("formats the exact reference time as now", () => {
+        expect(
+            intl.formatRelative(
+                "2025-01-01T12:00:00Z",
+                "2025-01-01T12:00:00Z"
+            )
+        ).toBe("now");
+    });
 });
